@@ -1,7 +1,12 @@
 {
   "schemaVersion": 2,
   "kind": "app",
-  "name": "mistral-paradise",
+  "name": "my-app",
+  "deployment": {
+    "organizationId": "5170c5fa-9c49-49ad-94d3-3cb1fa28c523",
+    "workspaceId": "7317c9a7-4df2-4871-9075-20a0f3a293b7",
+    "appId": "01a2a451-ca23-722a-9521-8af7a28e4f49"
+  },
   "modules": [
     {
       "type": "app",
