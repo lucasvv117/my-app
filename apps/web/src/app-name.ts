@@ -2,7 +2,7 @@ import { useRouteContext } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 
 /** Shown when nothing names the app (a bare shell, or a test run). */
-export const DEFAULT_APP_NAME = "App Name";
+export const DEFAULT_APP_NAME = "Mistral Paradise";
 
 const SLUG = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u;
 
@@ -44,7 +44,7 @@ export const resolveAppName = createIsomorphicFn()
   )
   .client(() => BUILT_APP_NAME);
 
-/** The document title and the sidebar brand. Rename the app through `APP_NAME`, not here. */
+/** The document title and the sidebar brand. `APP_NAME` can override this default. */
 export const useAppName = (): string =>
   useRouteContext({
     from: "__root__",
