@@ -6,8 +6,14 @@
     @apply h-full;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply antialiased;
+    margin: 0;
+    min-width: 320px;
   }
 }
 
@@ -19,5 +25,982 @@
   .animate-pulse,
   .animate-spin {
     animation: none;
+  }
+}
+
+.paradise {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow: hidden;
+  background: #0e0c0b;
+  color: #fff8f0;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.paradise ::selection {
+  background: #ff8205;
+  color: #1c0e07;
+}
+
+.paradise a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.paradise a:focus-visible {
+  outline: 2px solid #ffc400;
+  outline-offset: 5px;
+}
+
+.paradise-shell {
+  width: min(1180px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.paradise__ambient {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 78% 34%, rgba(250, 80, 15, 0.12), transparent 32%),
+    radial-gradient(circle at 12% 8%, rgba(255, 196, 0, 0.07), transparent 28%),
+    linear-gradient(180deg, #100d0c 0%, #0e0c0b 58%, #120e0c 100%);
+}
+
+.paradise__ambient::before {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  content: "";
+  mask-image: linear-gradient(to bottom, black, transparent 78%);
+  opacity: 0.22;
+}
+
+.paradise__ambient::after {
+  position: absolute;
+  top: -320px;
+  right: -180px;
+  width: 640px;
+  height: 640px;
+  border-radius: 50%;
+  background: #ff8205;
+  content: "";
+  filter: blur(160px);
+  opacity: 0.1;
+}
+
+.paradise-header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  height: 96px;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.paradise-brand {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.paradise-brand__logo {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(250, 80, 15, 0.12);
+}
+
+.paradise-brand__logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.paradise-nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin-left: auto;
+  color: #b8aca4;
+  font-size: 12px;
+}
+
+.paradise-nav a {
+  transition: color 180ms ease;
+}
+
+.paradise-nav a:hover {
+  color: #fff8f0;
+}
+
+.paradise-header__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 36px;
+  padding: 11px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  font-size: 11px;
+  font-weight: 650;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.paradise-header__cta:hover {
+  border-color: rgba(255, 175, 0, 0.45);
+  background: rgba(255, 175, 0, 0.07);
+}
+
+.paradise-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.paradise-hero {
+  position: relative;
+  display: grid;
+  min-height: 720px;
+  grid-template-columns: minmax(0, 1.08fr) minmax(420px, 0.92fr);
+  align-items: center;
+  gap: 40px;
+  padding-top: 64px;
+  padding-bottom: 88px;
+}
+
+.paradise-hero__copy {
+  position: relative;
+  z-index: 2;
+}
+
+.paradise-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 28px;
+  color: #ffb65c;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.18em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.paradise-eyebrow > span {
+  width: 22px;
+  height: 2px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #ffc400, #fa500f);
+  box-shadow: 0 0 12px rgba(255, 130, 5, 0.45);
+}
+
+.paradise-hero__title {
+  margin: 0;
+  font-size: clamp(72px, 8.4vw, 124px);
+  font-weight: 750;
+  letter-spacing: -0.075em;
+  line-height: 0.82;
+}
+
+.paradise-hero__title > span {
+  display: block;
+}
+
+.paradise-hero__title-top {
+  color: #fff9f2;
+}
+
+.paradise-hero__title-accent {
+  width: fit-content;
+  padding-right: 0.08em;
+  padding-bottom: 0.12em;
+  background: linear-gradient(
+    100deg,
+    #fff3b0 0%,
+    #ffc400 25%,
+    #ff8205 58%,
+    #fa500f 82%,
+    #ff5b45 100%
+  );
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 12px 32px rgba(250, 80, 15, 0.16));
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.065em;
+}
+
+.paradise-hero__lead {
+  max-width: 540px;
+  margin: 32px 0 0;
+  color: #c7bbb3;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.paradise-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+.paradise-button {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.paradise-button--primary {
+  background: linear-gradient(135deg, #ffc400, #ff8205 55%, #fa500f);
+  box-shadow: 0 12px 35px rgba(250, 80, 15, 0.22);
+  color: #241006;
+}
+
+.paradise-button--primary:hover {
+  box-shadow: 0 16px 42px rgba(250, 80, 15, 0.34);
+  transform: translateY(-2px);
+}
+
+.paradise-button--secondary {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.035);
+  color: #f5eae2;
+}
+
+.paradise-button--secondary:hover {
+  border-color: rgba(255, 175, 0, 0.35);
+  background: rgba(255, 175, 0, 0.06);
+  transform: translateY(-2px);
+}
+
+.paradise-hero__note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 34px;
+  color: #8f817a;
+  font-size: 11px;
+}
+
+.paradise-hero__note-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid rgba(255, 175, 0, 0.18);
+  border-radius: 50%;
+  color: #ffaf00;
+}
+
+.paradise-hero__note-icon .paradise-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.paradise-hero__note p {
+  margin: 0;
+}
+
+.paradise-hero__note strong {
+  color: #d8ccc4;
+  font-weight: 600;
+}
+
+.paradise-visual {
+  position: relative;
+  display: grid;
+  min-height: 560px;
+  place-items: center;
+  perspective: 1000px;
+}
+
+.paradise-visual__halo {
+  position: absolute;
+  width: 420px;
+  max-width: 86%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 40deg,
+    rgba(255, 196, 0, 0.3),
+    rgba(250, 80, 15, 0.38),
+    rgba(255, 130, 5, 0.08),
+    rgba(255, 196, 0, 0.3)
+  );
+  filter: blur(28px);
+  opacity: 0.42;
+  animation: paradise-breathe 7s ease-in-out infinite;
+}
+
+.paradise-visual__ring {
+  position: absolute;
+  width: 480px;
+  max-width: 92%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 175, 0, 0.18);
+  border-radius: 50%;
+  animation: paradise-spin 28s linear infinite;
+}
+
+.paradise-visual__ring > span {
+  position: absolute;
+  top: 12%;
+  left: 12%;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: #ffc400;
+  box-shadow: 0 0 24px #ff8205;
+}
+
+.paradise-visual__ring--inner {
+  width: 380px;
+  border-color: rgba(255, 255, 255, 0.08);
+  animation-direction: reverse;
+  animation-duration: 22s;
+}
+
+.paradise-logo-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 340px;
+  max-width: 70%;
+  aspect-ratio: 1.08;
+  flex-direction: column;
+  padding: 38px 34px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 42px;
+  background: linear-gradient(145deg, #fff, #fff4e8);
+  box-shadow:
+    0 45px 100px rgba(0, 0, 0, 0.45),
+    0 0 80px rgba(255, 130, 5, 0.16);
+  transform: rotate(5deg);
+  animation: paradise-float 6s ease-in-out infinite;
+}
+
+.paradise-logo-card > img {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  object-fit: contain;
+}
+
+.paradise-logo-card__label {
+  display: flex;
+  justify-content: space-between;
+  color: #b8a99e;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+}
+
+.paradise-logo-card__pixels {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 18px;
+}
+
+.paradise-logo-card__pixels > span {
+  width: 6px;
+  height: 6px;
+  background: #ffc400;
+}
+
+.paradise-logo-card__pixels > span:nth-child(2) {
+  background: #ffaf00;
+}
+
+.paradise-logo-card__pixels > span:nth-child(3) {
+  background: #ff8205;
+}
+
+.paradise-logo-card__pixels > span:nth-child(4) {
+  background: #fa500f;
+}
+
+.paradise-logo-card__pixels > span:nth-child(5) {
+  background: #e10600;
+}
+
+.paradise-float {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 17px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(28, 22, 19, 0.78);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(18px);
+  color: #fff7ef;
+}
+
+.paradise-float--top {
+  top: 16%;
+  right: -10px;
+  animation: paradise-float 7s ease-in-out infinite reverse;
+}
+
+.paradise-float--bottom {
+  bottom: 14%;
+  left: -12px;
+  animation: paradise-float 8s ease-in-out 1s infinite;
+}
+
+.paradise-float > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.paradise-float strong {
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.paradise-float small {
+  color: #a99b92;
+  font-size: 9px;
+}
+
+.paradise-float__icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #ffc400, #ff8205);
+  color: #2b1308;
+}
+
+.paradise-float__icon .paradise-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.paradise-float__pulse {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  margin-inline: 12px;
+  border-radius: 50%;
+  background: #7ee2a8;
+  box-shadow:
+    0 0 0 5px rgba(126, 226, 168, 0.1),
+    0 0 20px rgba(126, 226, 168, 0.45);
+  animation: paradise-pulse 2.4s ease-in-out infinite;
+}
+
+.paradise-experience {
+  position: relative;
+  padding-top: 96px;
+  padding-bottom: 110px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  scroll-margin-top: 24px;
+}
+
+.paradise-section-heading {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  align-items: end;
+  gap: 48px;
+  margin-bottom: 44px;
+}
+
+.paradise-section-heading .paradise-eyebrow {
+  align-self: start;
+  margin: 0;
+  padding-top: 10px;
+}
+
+.paradise-section-heading h2 {
+  max-width: 650px;
+  margin: 0;
+  font-size: clamp(36px, 4.5vw, 60px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+
+.paradise-section-heading h2 em,
+.paradise-vision h2 em {
+  color: #ffaf00;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
+
+.paradise-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  scroll-margin-top: 24px;
+}
+
+.paradise-feature {
+  min-height: 260px;
+  padding: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    background 220ms ease;
+}
+
+.paradise-feature:hover {
+  border-color: rgba(255, 175, 0, 0.28);
+  background: linear-gradient(145deg, rgba(255, 175, 0, 0.075), rgba(255, 255, 255, 0.02));
+  transform: translateY(-6px);
+}
+
+.paradise-feature__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 44px;
+}
+
+.paradise-feature__symbol {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgba(255, 175, 0, 0.2);
+  border-radius: 14px;
+  background: rgba(255, 175, 0, 0.07);
+  color: #ffaf00;
+  font-size: 22px;
+}
+
+.paradise-feature__number {
+  color: #6f625b;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+
+.paradise-feature h3 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+
+.paradise-feature p {
+  margin: 0;
+  color: #9f928a;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.paradise-vision {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 96px;
+  padding: 76px 48px;
+  border: 1px solid rgba(255, 175, 0, 0.18);
+  border-radius: 32px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 196, 0, 0.09),
+    rgba(250, 80, 15, 0.035) 55%,
+    rgba(255, 255, 255, 0.025)
+  );
+  text-align: center;
+  scroll-margin-top: 24px;
+}
+
+.paradise-vision__glow {
+  position: absolute;
+  top: -360px;
+  left: 50%;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: #ff8205;
+  filter: blur(100px);
+  opacity: 0.2;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.paradise-vision .paradise-eyebrow {
+  position: relative;
+  justify-content: center;
+}
+
+.paradise-vision h2 {
+  position: relative;
+  max-width: 850px;
+  margin: 0 auto;
+  font-size: clamp(42px, 6vw, 76px);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+}
+
+.paradise-vision h2 em {
+  display: block;
+}
+
+.paradise-vision > p:not(.paradise-eyebrow) {
+  position: relative;
+  max-width: 590px;
+  margin: 26px auto 32px;
+  color: #b7a99f;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.paradise-vision .paradise-button {
+  position: relative;
+}
+
+.paradise-footer {
+  display: flex;
+  min-height: 110px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  color: #786c65;
+  font-size: 11px;
+}
+
+.paradise-footer .paradise-brand {
+  color: #d8ccc4;
+  font-size: 13px;
+}
+
+.paradise-footer .paradise-brand__logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.paradise-footer p {
+  margin: 0;
+}
+
+.paradise-footer__signature {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@keyframes paradise-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes paradise-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -12px;
+  }
+}
+
+@keyframes paradise-breathe {
+  0%,
+  100% {
+    opacity: 0.34;
+    scale: 0.96;
+  }
+  50% {
+    opacity: 0.52;
+    scale: 1.04;
+  }
+}
+
+@keyframes paradise-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 1050px) {
+  .paradise-nav {
+    gap: 18px;
+  }
+
+  .paradise-header__cta {
+    display: none;
+  }
+
+  .paradise-hero {
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
+
+  .paradise-hero__title {
+    font-size: clamp(68px, 9vw, 100px);
+  }
+
+  .paradise-float--top {
+    right: 0;
+  }
+
+  .paradise-float--bottom {
+    left: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .paradise-nav {
+    display: none;
+  }
+
+  .paradise-header__cta {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .paradise-hero {
+    grid-template-columns: 1fr;
+    padding-top: 72px;
+    text-align: center;
+  }
+
+  .paradise-hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .paradise-hero__lead {
+    margin-inline: auto;
+  }
+
+  .paradise-hero__actions {
+    justify-content: center;
+  }
+
+  .paradise-hero__title-accent {
+    margin-inline: auto;
+  }
+
+  .paradise-visual {
+    width: min(100%, 600px);
+    margin: 12px auto 0;
+  }
+
+  .paradise-section-heading {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 720px) {
+  .paradise-features {
+    grid-template-columns: 1fr;
+  }
+
+  .paradise-feature {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .paradise-shell {
+    width: calc(100% - 32px);
+  }
+
+  .paradise-header {
+    height: 80px;
+  }
+
+  .paradise-header__cta {
+    display: none;
+  }
+
+  .paradise-brand {
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .paradise-brand__logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .paradise-hero {
+    min-height: auto;
+    padding-top: 56px;
+    padding-bottom: 72px;
+  }
+
+  .paradise-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+  }
+
+  .paradise-hero__title {
+    font-size: clamp(64px, 21vw, 92px);
+  }
+
+  .paradise-hero__lead {
+    margin-top: 26px;
+    font-size: 15px;
+  }
+
+  .paradise-hero__actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .paradise-hero__actions .paradise-button {
+    width: 100%;
+  }
+
+  .paradise-hero__note {
+    margin-top: 26px;
+  }
+
+  .paradise-visual {
+    min-height: 430px;
+    margin-top: 24px;
+  }
+
+  .paradise-visual__halo {
+    width: 300px;
+  }
+
+  .paradise-visual__ring {
+    width: 360px;
+  }
+
+  .paradise-visual__ring--inner {
+    width: 290px;
+  }
+
+  .paradise-logo-card {
+    width: 250px;
+    max-width: 68%;
+    padding: 28px 24px 22px;
+    border-radius: 32px;
+  }
+
+  .paradise-float {
+    gap: 9px;
+    padding: 11px 13px;
+    border-radius: 14px;
+  }
+
+  .paradise-float--top {
+    top: 12%;
+    right: -6px;
+  }
+
+  .paradise-float--bottom {
+    bottom: 10%;
+    left: -6px;
+  }
+
+  .paradise-float strong {
+    font-size: 10px;
+  }
+
+  .paradise-float small {
+    font-size: 8px;
+  }
+
+  .paradise-float__icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .paradise-experience {
+    padding-top: 72px;
+    padding-bottom: 80px;
+  }
+
+  .paradise-section-heading {
+    margin-bottom: 28px;
+  }
+
+  .paradise-section-heading h2 {
+    font-size: 38px;
+  }
+
+  .paradise-feature__top {
+    margin-bottom: 32px;
+  }
+
+  .paradise-vision {
+    width: calc(100% - 32px);
+    margin-bottom: 64px;
+    padding: 56px 22px;
+    border-radius: 24px;
+  }
+
+  .paradise-vision h2 {
+    font-size: 42px;
+  }
+
+  .paradise-footer {
+    min-height: 0;
+    flex-direction: column;
+    padding-top: 28px;
+    padding-bottom: 28px;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .paradise *,
+  .paradise *::before,
+  .paradise *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

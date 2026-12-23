@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "kind": "app",
-  "name": "my-app",
+  "name": "mistral-paradise",
   "modules": [
     {
       "type": "app",
