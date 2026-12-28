@@ -23,7 +23,13 @@ class DebugToolsOutput(BaseModel):
 def _tools_payload(mcp) -> list[dict]:
     out = []
     for t in mcp.tools:
-        out.append({"name": t.name, "description": (t.description or "")[:200], "schema": t.inputSchema})
+        schema = t.inputSchema or {}
+        props = schema.get("properties", {})
+        out.append({
+            "name": t.name,
+            "required": schema.get("required", []),
+            "props": {k: (v.get("type") or v.get("enum") or "") for k, v in props.items()},
+        })
     return out
 
 
