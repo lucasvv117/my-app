@@ -59,17 +59,15 @@ async def list_prs(
     max_prs: int,
     client: ConnectorClient = Depends(github),
 ) -> list[dict[str, Any]]:
-    """Search GitHub for the repo's pull requests and return a compact list."""
+    """List the repo's pull requests through the GitHub connector and compact them."""
     owner, _, name = repo.partition("/")
+    gh_state = "all" if state == "all" else state
     result = await client.call_tool(
-        tool_name="search",
-        arguments={
-            "query": f"repo:{owner}/{name} is:pr is:{state}",
-            "perPage": max_prs,
-        },
+        tool_name="list_pull_requests",
+        arguments={"owner": owner, "repo": name, "state": gh_state, "per_page": max_prs},
     )
     data = _mcp_json(result)
-    items = data.get("items", []) if isinstance(data, dict) else data
+    items = data if isinstance(data, list) else data.get("items", [])
     prs: list[dict[str, Any]] = []
     for item in items[:max_prs]:
         prs.append(
@@ -119,7 +117,7 @@ async def create_gmail_draft(
 ) -> dict[str, Any]:
     """Create a Gmail draft (never send) addressed to the user themselves."""
     result = await client.call_tool(
-        tool_name="gmail.compose",
+        tool_name="create_draft",
         arguments={"to": "me", "subject": subject, "body": body},
     )
     data = _mcp_json(result)
