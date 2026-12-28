@@ -19,6 +19,42 @@ export type DependencyStatus = {
 };
 
 /**
+ * ExecutionStatusResponse
+ *
+ * Live status of a workflow execution, as the platform reports it.
+ */
+export type ExecutionStatusResponse = {
+    /**
+     * End Time
+     */
+    end_time?: string | null;
+    /**
+     * Error
+     */
+    error?: string | null;
+    /**
+     * Execution Id
+     */
+    execution_id: string;
+    /**
+     * Result
+     */
+    result?: unknown;
+    /**
+     * Start Time
+     */
+    start_time?: string | null;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Workflow
+     */
+    workflow?: string | null;
+};
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -129,6 +165,36 @@ export type HealthResponses = {
 };
 
 export type HealthResponse2 = HealthResponses[keyof HealthResponses];
+
+export type WorkflowsExecutionStatusData = {
+    body?: never;
+    path: {
+        /**
+         * Execution Id
+         */
+        execution_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workflows/executions/{execution_id}';
+};
+
+export type WorkflowsExecutionStatusErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type WorkflowsExecutionStatusError = WorkflowsExecutionStatusErrors[keyof WorkflowsExecutionStatusErrors];
+
+export type WorkflowsExecutionStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExecutionStatusResponse;
+};
+
+export type WorkflowsExecutionStatusResponse = WorkflowsExecutionStatusResponses[keyof WorkflowsExecutionStatusResponses];
 
 export type WorkflowsPrSummaryData = {
     body: PrSummaryRequest;

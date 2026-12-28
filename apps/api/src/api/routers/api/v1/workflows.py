@@ -6,9 +6,12 @@ which uses the caller's credential (the gateway token) so an ``on_behalf_of`` wo
 as the requesting user and its connectors resolve that user's stored credentials.
 """
 
+from typing import Any
+
 from fastapi import APIRouter
 from mistralai_capabilities.workflows.client import WorkflowRun, start_workflow
 from pydantic import BaseModel, Field
+from utils.mistral import caller_mistral_client
 from worker.workflows.pr_summary import PrSummaryInput, PrSummaryOutput
 
 router = APIRouter()
@@ -41,3 +44,40 @@ async def trigger_pr_summary(body: PrSummaryRequest) -> PrSummaryResponse:
         wait_for_result=False,
     )
     return PrSummaryResponse(execution_id=run.execution_id)
+
+
+class ExecutionStatusResponse(BaseModel):
+    """Live status of a workflow execution, as the platform reports it."""
+
+    execution_id: str
+    workflow: str | None = None
+    status: str
+    error: str | None = None
+    result: Any = None
+    start_time: str | None = None
+    end_time: str | None = None
+
+
+@router.get(
+    "/executions/{execution_id}",
+    operation_id="workflows_execution_status",
+    summary="Poll a workflow execution's status",
+    response_model=ExecutionStatusResponse,
+)
+async def execution_status(execution_id: str) -> ExecutionStatusResponse:
+    """Read one execution's status as the caller who started it (``on_behalf_of`` runs are
+    visible to their triggering user)."""
+    client = caller_mistral_client(require_caller=True)
+    execution = await client.workflows.executions.get_workflow_execution_async(execution_id=execution_id)
+    result = execution.result
+    if hasattr(result, "model_dump"):
+        result = result.model_dump(mode="json")
+    return ExecutionStatusResponse(
+        execution_id=execution.execution_id,
+        workflow=execution.workflow_name,
+        status=str(execution.status),
+        error=str(execution.error) if execution.error is not None else None,
+        result=result,
+        start_time=execution.start_time.isoformat() if execution.start_time else None,
+        end_time=execution.end_time.isoformat() if execution.end_time else None,
+    )

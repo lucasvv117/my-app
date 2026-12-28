@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { HealthData, HealthResponses, WorkflowsPrSummaryData, WorkflowsPrSummaryErrors, WorkflowsPrSummaryResponses } from './types.gen';
+import type { HealthData, HealthResponses, WorkflowsExecutionStatusData, WorkflowsExecutionStatusErrors, WorkflowsExecutionStatusResponses, WorkflowsPrSummaryData, WorkflowsPrSummaryErrors, WorkflowsPrSummaryResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -25,6 +25,14 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  * service answers. ``degraded`` when one does not; the response is 200 either way.
  */
 export const health = <ThrowOnError extends boolean = false>(options?: Options<HealthData, ThrowOnError>): RequestResult<HealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthResponses, unknown, ThrowOnError>({ url: '/api/health', ...options });
+
+/**
+ * Poll a workflow execution's status
+ *
+ * Read one execution's status as the caller who started it (``on_behalf_of`` runs are
+ * visible to their triggering user).
+ */
+export const workflowsExecutionStatus = <ThrowOnError extends boolean = false>(options: Options<WorkflowsExecutionStatusData, ThrowOnError>): RequestResult<WorkflowsExecutionStatusResponses, WorkflowsExecutionStatusErrors, ThrowOnError> => (options.client ?? client).get<WorkflowsExecutionStatusResponses, WorkflowsExecutionStatusErrors, ThrowOnError>({ url: '/api/v1/workflows/executions/{execution_id}', ...options });
 
 /**
  * List a repo's PRs on GitHub and draft a Gmail recap
