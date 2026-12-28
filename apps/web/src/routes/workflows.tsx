@@ -49,7 +49,7 @@ const STATUS_LABELS: Record<string, string> = {
 let toastSeq = 0;
 
 const WorkflowsPage = () => {
-  const [repo, setRepo] = useState("lucasvanviet/my-app");
+  const [repo, setRepo] = useState("lucasvv117/my-app");
   const [state, setState] = useState("open");
   const [maxPrs, setMaxPrs] = useState(10);
   const [toasts, setToasts] = useState<Toast[]>([]);

@@ -18,7 +18,7 @@ router = APIRouter()
 
 
 class PrSummaryRequest(BaseModel):
-    repo: str = Field(default="lucasvanviet/my-app", description="GitHub repository as owner/repo")
+    repo: str = Field(default="lucasvv117/my-app", description="GitHub repository as owner/repo")
     state: str = Field(default="open", description="Pull request state filter: open, closed or all")
     max_prs: int = Field(default=10, ge=1, le=50, description="Maximum number of PRs to include")
 

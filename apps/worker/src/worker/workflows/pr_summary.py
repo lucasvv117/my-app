@@ -30,7 +30,7 @@ gmail = connector("gmail")
 class PrSummaryInput(BaseModel):
     """Input of the ``pr-summary-gmail-draft`` workflow."""
 
-    repo: str = Field(default="lucasvanviet/my-app", description="GitHub repository as owner/repo")
+    repo: str = Field(default="lucasvv117/my-app", description="GitHub repository as owner/repo")
     state: str = Field(default="open", description="Pull request state filter: open, closed or all")
     max_prs: int = Field(default=10, description="Maximum number of pull requests to include")
 
