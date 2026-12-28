@@ -23,13 +23,16 @@ class DebugToolsOutput(BaseModel):
 def _tools_payload(mcp) -> list[dict]:
     out = []
     for t in mcp.tools:
-        schema = t.inputSchema or {}
-        props = schema.get("properties", {})
-        out.append({
-            "name": t.name,
-            "required": schema.get("required", []),
-            "props": {k: (v.get("type") or v.get("enum") or "") for k, v in props.items()},
-        })
+        try:
+            schema = getattr(t, "inputSchema", None) or {}
+            props = schema.get("properties", {}) if isinstance(schema, dict) else {}
+            out.append({
+                "name": t.name,
+                "required": schema.get("required", []) if isinstance(schema, dict) else [],
+                "props": sorted(props.keys()) if isinstance(props, dict) else [],
+            })
+        except Exception as e:
+            out.append({"name": t.name, "error": str(e)})
     return out
 
 
