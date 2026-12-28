@@ -137,6 +137,12 @@ export type PrSummaryRequest = {
      */
     max_prs?: number;
     /**
+     * Recipient
+     *
+     * Email address the Gmail draft is addressed to
+     */
+    recipient: string;
+    /**
      * Repo
      *
      * GitHub repository as owner/repo

@@ -33,6 +33,7 @@ class PrSummaryInput(BaseModel):
     repo: str = Field(default="lucasvv117/my-app", description="GitHub repository as owner/repo")
     state: str = Field(default="open", description="Pull request state filter: open, closed or all")
     max_prs: int = Field(default=10, description="Maximum number of pull requests to include")
+    recipient: str = Field(description="Email address the Gmail draft is addressed to")
 
 
 class PrSummaryOutput(BaseModel):
@@ -111,14 +112,15 @@ async def summarize_prs(repo: str, prs: list[dict[str, Any]]) -> str:
 
 @workflows.activity(name="gmail-create-draft")
 async def create_gmail_draft(
+    recipient: str,
     subject: str,
     body: str,
     client: ConnectorClient = Depends(gmail),
 ) -> dict[str, Any]:
-    """Create a Gmail draft (never send) addressed to the user themselves."""
+    """Create a Gmail draft (never send) addressed to the given recipient."""
     result = await client.call_tool(
         tool_name="create_draft",
-        arguments={"to": ["me"], "subject": subject, "body": body},
+        arguments={"to": [recipient], "subject": subject, "body": body},
     )
     data = _mcp_json(result)
     return data if isinstance(data, dict) else {"raw": data}
@@ -131,5 +133,5 @@ class PrSummaryWorkflow:
     async def run(self, inp: PrSummaryInput) -> PrSummaryOutput:
         prs = await list_prs(inp.repo, inp.state, inp.max_prs)
         recap = await summarize_prs(inp.repo, prs)
-        await create_gmail_draft(f"Récap PR — {inp.repo}", recap)
+        await create_gmail_draft(inp.recipient, f"Récap PR — {inp.repo}", recap)
         return PrSummaryOutput(recap=recap, pr_count=len(prs), draft_created=True)

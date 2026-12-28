@@ -227,8 +227,13 @@
             "title": "Max Prs",
             "type": "integer"
           },
+          "recipient": {
+            "description": "Email address the Gmail draft is addressed to",
+            "title": "Recipient",
+            "type": "string"
+          },
           "repo": {
-            "default": "lucasvanviet/my-app",
+            "default": "lucasvv117/my-app",
             "description": "GitHub repository as owner/repo",
             "title": "Repo",
             "type": "string"
@@ -240,6 +245,9 @@
             "type": "string"
           }
         },
+        "required": [
+          "recipient"
+        ],
         "title": "PrSummaryRequest",
         "type": "object"
       },

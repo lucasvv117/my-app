@@ -21,6 +21,7 @@ class PrSummaryRequest(BaseModel):
     repo: str = Field(default="lucasvv117/my-app", description="GitHub repository as owner/repo")
     state: str = Field(default="open", description="Pull request state filter: open, closed or all")
     max_prs: int = Field(default=10, ge=1, le=50, description="Maximum number of PRs to include")
+    recipient: str = Field(description="Email address the Gmail draft is addressed to")
 
 
 class PrSummaryResponse(BaseModel):
@@ -40,7 +41,7 @@ async def trigger_pr_summary(body: PrSummaryRequest) -> PrSummaryResponse:
 
     run: WorkflowRun = await start_workflow(
         PrSummaryWorkflow,
-        PrSummaryInput(repo=body.repo, state=body.state, max_prs=body.max_prs),
+        PrSummaryInput(repo=body.repo, state=body.state, max_prs=body.max_prs, recipient=body.recipient),
         wait_for_result=False,
     )
     return PrSummaryResponse(execution_id=run.execution_id)

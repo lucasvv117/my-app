@@ -50,6 +50,7 @@ let toastSeq = 0;
 
 const WorkflowsPage = () => {
   const [repo, setRepo] = useState("lucasvv117/my-app");
+  const [recipient, setRecipient] = useState(() => localStorage.getItem("gmail-recipient") ?? "");
   const [state, setState] = useState("open");
   const [maxPrs, setMaxPrs] = useState(10);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -126,11 +127,12 @@ const WorkflowsPage = () => {
     mutationFn: async () =>
       unwrap(
         workflowsPrSummary({
-          body: { repo, state, max_prs: maxPrs },
+          body: { repo, state, max_prs: maxPrs, recipient },
           throwOnError: true,
         })
       ),
     onSuccess: (data: PrSummaryResult) => {
+      localStorage.setItem("gmail-recipient", recipient);
       setExecutionId(data.execution_id);
       setStatus(null);
       setEvents([]);
@@ -201,6 +203,16 @@ const WorkflowsPage = () => {
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm">
+          Destinataire du brouillon Gmail (ton adresse)
+          <input
+            type="email"
+            placeholder="toi@gmail.com"
+            className="rounded border border-neutral-300 px-3 py-2"
+            value={recipient}
+            onChange={(e) => setRecipient(e.target.value)}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
           Nombre max de PR
           <input
             type="number"
@@ -213,7 +225,7 @@ const WorkflowsPage = () => {
         </label>
         <button
           onClick={() => mutation.mutate()}
-          disabled={mutation.isPending}
+          disabled={mutation.isPending || recipient.trim() === ""}
           className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
         >
           {mutation.isPending ? "Déclenchement…" : "Générer le récap PR → brouillon Gmail"}
