@@ -81,3 +81,58 @@ async def execution_status(execution_id: str) -> ExecutionStatusResponse:
         start_time=execution.start_time.isoformat() if execution.start_time else None,
         end_time=execution.end_time.isoformat() if execution.end_time else None,
     )
+
+
+class ExecutionEvent(BaseModel):
+    """One event of an execution's history, flattened for the UI."""
+
+    event_id: str
+    event_type: str
+    time: str | None = None
+    detail: str | None = None
+    auth_url: str | None = None
+
+
+class ExecutionHistoryResponse(BaseModel):
+    execution_id: str
+    events: list[ExecutionEvent]
+
+
+def _flatten_event(raw: dict[str, Any]) -> ExecutionEvent:
+    attrs = next((v for k, v in raw.items() if k.endswith("EventAttributes")), {})
+    detail: str | None = None
+    auth_url: str | None = None
+    failure = attrs.get("failure")
+    if isinstance(failure, dict) and failure.get("message"):
+        detail = str(failure["message"])[:2000]
+    marker = attrs.get("markerName")
+    if marker and "connector_auth" in str(marker):
+        details = attrs.get("details") or {}
+        for payload in details.get("payloads", []) if isinstance(details, dict) else []:
+            if isinstance(payload, dict) and payload.get("auth_url"):
+                auth_url = str(payload["auth_url"])
+    activity = attrs.get("activityType") or {}
+    if isinstance(activity, dict) and activity.get("name"):
+        detail = f"{activity['name']}: {detail}" if detail else str(activity["name"])
+    return ExecutionEvent(
+        event_id=str(raw.get("eventId", "")),
+        event_type=str(raw.get("eventType", "")),
+        time=raw.get("eventTime"),
+        detail=detail,
+        auth_url=auth_url,
+    )
+
+
+@router.get(
+    "/executions/{execution_id}/history",
+    operation_id="workflows_execution_history",
+    summary="Recent events of a workflow execution (activity failures, connector auth URLs)",
+    response_model=ExecutionHistoryResponse,
+)
+async def execution_history(execution_id: str) -> ExecutionHistoryResponse:
+    """Read the execution history as the caller who started it and flatten the events the UI shows."""
+    client = caller_mistral_client(require_caller=True)
+    history = await client.workflows.executions.get_workflow_execution_history_async(execution_id=execution_id)
+    raw_events = history.get("events", []) if isinstance(history, dict) else getattr(history, "events", [])
+    events = [_flatten_event(e) for e in raw_events]
+    return ExecutionHistoryResponse(execution_id=execution_id, events=events)

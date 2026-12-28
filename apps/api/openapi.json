@@ -29,6 +29,79 @@
         "title": "DependencyStatus",
         "type": "object"
       },
+      "ExecutionEvent": {
+        "description": "One event of an execution's history, flattened for the UI.",
+        "properties": {
+          "auth_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auth Url"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_type": {
+            "title": "Event Type",
+            "type": "string"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          }
+        },
+        "required": [
+          "event_id",
+          "event_type"
+        ],
+        "title": "ExecutionEvent",
+        "type": "object"
+      },
+      "ExecutionHistoryResponse": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutionEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "execution_id": {
+            "title": "Execution Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "execution_id",
+          "events"
+        ],
+        "title": "ExecutionHistoryResponse",
+        "type": "object"
+      },
       "ExecutionStatusResponse": {
         "description": "Live status of a workflow execution, as the platform reports it.",
         "properties": {
@@ -293,6 +366,46 @@
           }
         },
         "summary": "Poll a workflow execution's status"
+      }
+    },
+    "/api/v1/workflows/executions/{execution_id}/history": {
+      "get": {
+        "description": "Read the execution history as the caller who started it and flatten the events the UI shows.",
+        "operationId": "workflows_execution_history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "execution_id",
+            "required": true,
+            "schema": {
+              "title": "Execution Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionHistoryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recent events of a workflow execution (activity failures, connector auth URLs)"
       }
     },
     "/api/v1/workflows/pr-summary": {

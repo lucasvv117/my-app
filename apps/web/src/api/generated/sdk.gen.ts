@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { HealthData, HealthResponses, WorkflowsExecutionStatusData, WorkflowsExecutionStatusErrors, WorkflowsExecutionStatusResponses, WorkflowsPrSummaryData, WorkflowsPrSummaryErrors, WorkflowsPrSummaryResponses } from './types.gen';
+import type { HealthData, HealthResponses, WorkflowsExecutionHistoryData, WorkflowsExecutionHistoryErrors, WorkflowsExecutionHistoryResponses, WorkflowsExecutionStatusData, WorkflowsExecutionStatusErrors, WorkflowsExecutionStatusResponses, WorkflowsPrSummaryData, WorkflowsPrSummaryErrors, WorkflowsPrSummaryResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -33,6 +33,13 @@ export const health = <ThrowOnError extends boolean = false>(options?: Options<H
  * visible to their triggering user).
  */
 export const workflowsExecutionStatus = <ThrowOnError extends boolean = false>(options: Options<WorkflowsExecutionStatusData, ThrowOnError>): RequestResult<WorkflowsExecutionStatusResponses, WorkflowsExecutionStatusErrors, ThrowOnError> => (options.client ?? client).get<WorkflowsExecutionStatusResponses, WorkflowsExecutionStatusErrors, ThrowOnError>({ url: '/api/v1/workflows/executions/{execution_id}', ...options });
+
+/**
+ * Recent events of a workflow execution (activity failures, connector auth URLs)
+ *
+ * Read the execution history as the caller who started it and flatten the events the UI shows.
+ */
+export const workflowsExecutionHistory = <ThrowOnError extends boolean = false>(options: Options<WorkflowsExecutionHistoryData, ThrowOnError>): RequestResult<WorkflowsExecutionHistoryResponses, WorkflowsExecutionHistoryErrors, ThrowOnError> => (options.client ?? client).get<WorkflowsExecutionHistoryResponses, WorkflowsExecutionHistoryErrors, ThrowOnError>({ url: '/api/v1/workflows/executions/{execution_id}/history', ...options });
 
 /**
  * List a repo's PRs on GitHub and draft a Gmail recap

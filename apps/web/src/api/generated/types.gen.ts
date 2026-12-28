@@ -19,6 +19,48 @@ export type DependencyStatus = {
 };
 
 /**
+ * ExecutionEvent
+ *
+ * One event of an execution's history, flattened for the UI.
+ */
+export type ExecutionEvent = {
+    /**
+     * Auth Url
+     */
+    auth_url?: string | null;
+    /**
+     * Detail
+     */
+    detail?: string | null;
+    /**
+     * Event Id
+     */
+    event_id: string;
+    /**
+     * Event Type
+     */
+    event_type: string;
+    /**
+     * Time
+     */
+    time?: string | null;
+};
+
+/**
+ * ExecutionHistoryResponse
+ */
+export type ExecutionHistoryResponse = {
+    /**
+     * Events
+     */
+    events: Array<ExecutionEvent>;
+    /**
+     * Execution Id
+     */
+    execution_id: string;
+};
+
+/**
  * ExecutionStatusResponse
  *
  * Live status of a workflow execution, as the platform reports it.
@@ -195,6 +237,36 @@ export type WorkflowsExecutionStatusResponses = {
 };
 
 export type WorkflowsExecutionStatusResponse = WorkflowsExecutionStatusResponses[keyof WorkflowsExecutionStatusResponses];
+
+export type WorkflowsExecutionHistoryData = {
+    body?: never;
+    path: {
+        /**
+         * Execution Id
+         */
+        execution_id: string;
+    };
+    query?: never;
+    url: '/api/v1/workflows/executions/{execution_id}/history';
+};
+
+export type WorkflowsExecutionHistoryErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type WorkflowsExecutionHistoryError = WorkflowsExecutionHistoryErrors[keyof WorkflowsExecutionHistoryErrors];
+
+export type WorkflowsExecutionHistoryResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExecutionHistoryResponse;
+};
+
+export type WorkflowsExecutionHistoryResponse = WorkflowsExecutionHistoryResponses[keyof WorkflowsExecutionHistoryResponses];
 
 export type WorkflowsPrSummaryData = {
     body: PrSummaryRequest;

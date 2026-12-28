@@ -1,15 +1,26 @@
-"""Workflow ``pr-summary-gmail-draft``: list a repo's open pull requests on GitHub,
-summarize them in French with a durable agent, and create a Gmail draft with the summary.
+"""Workflow ``pr-summary-gmail-draft``: list a repo's pull requests on GitHub,
+summarize them in French, and create a Gmail draft with the summary.
 
 Runs on behalf of the triggering user (``on_behalf_of=True``), so the GitHub and Gmail
 connectors resolve that user's stored credentials; the OAuth flow happens automatically at
 execution time when a connector has no credentials yet.
+
+Implemented as plain activities (connector tool calls + one chat completion) rather than a
+durable agent: creating agents is not enabled on every organization, while activities only
+need chat completions and connector calls.
 """
 
-import mistralai.client.models
+import json
+from typing import Any
+
 import mistralai.workflows as workflows
-import mistralai.workflows.plugins.mistralai as workflows_mistralai
-from mistralai.workflows.plugins.mistralai.connectors import connector, uses_connectors
+from mistralai.workflows import Depends
+from mistralai.workflows.client import get_mistral_client
+from mistralai.workflows.plugins.mistralai.connectors import (
+    ConnectorClient,
+    connector,
+    uses_connectors,
+)
 from pydantic import BaseModel, Field
 
 github = connector("github_app")
@@ -28,7 +39,91 @@ class PrSummaryOutput(BaseModel):
     """Result of the ``pr-summary-gmail-draft`` workflow."""
 
     recap: str
+    pr_count: int
     draft_created: bool
+
+
+def _mcp_json(result: Any) -> Any:
+    """``ConnectorClient.call_tool`` returns the raw MCP result; the payload is JSON text."""
+    if isinstance(result, dict) and isinstance(result.get("content"), list):
+        first = result["content"][0]
+        if isinstance(first, dict) and first.get("type") == "text":
+            return json.loads(first["text"])
+    return result
+
+
+@workflows.activity(name="github-list-prs")
+async def list_prs(
+    repo: str,
+    state: str,
+    max_prs: int,
+    client: ConnectorClient = Depends(github),
+) -> list[dict[str, Any]]:
+    """Search GitHub for the repo's pull requests and return a compact list."""
+    owner, _, name = repo.partition("/")
+    result = await client.call_tool(
+        tool_name="search",
+        arguments={
+            "query": f"repo:{owner}/{name} is:pr is:{state}",
+            "perPage": max_prs,
+        },
+    )
+    data = _mcp_json(result)
+    items = data.get("items", []) if isinstance(data, dict) else data
+    prs: list[dict[str, Any]] = []
+    for item in items[:max_prs]:
+        prs.append(
+            {
+                "number": item.get("number"),
+                "title": item.get("title"),
+                "author": (item.get("user") or {}).get("login"),
+                "state": item.get("state"),
+                "url": item.get("html_url"),
+            }
+        )
+    return prs
+
+
+@workflows.activity(name="summarize-prs")
+async def summarize_prs(repo: str, prs: list[dict[str, Any]]) -> str:
+    """One chat completion (no agent creation) writing the French recap."""
+    client = get_mistral_client()
+    listing = "\n".join(
+        f"- PR #{p['number']} [{p['state']}] {p['title']} par {p['author']} — {p['url']}" for p in prs
+    ) or "(aucune pull request)"
+    response = await client.chat.complete_async(
+        model="mistral-medium-latest",
+        messages=[
+            {
+                "role": "system",
+                "content": "Tu es un assistant concis. Tu rédiges en français.",
+            },
+            {
+                "role": "user",
+                "content": (
+                    f"Voici les pull requests du repo {repo} :\n{listing}\n\n"
+                    "Rédige un récap en français, une ligne par PR (numéro, titre, auteur, lien). "
+                    "Pas d'introduction, pas de conclusion, juste la liste."
+                ),
+            },
+        ],
+    )
+    return response.choices[0].message.content or ""
+
+
+@workflows.activity(name="gmail-create-draft")
+async def create_gmail_draft(
+    subject: str,
+    body: str,
+    client: ConnectorClient = Depends(gmail),
+) -> dict[str, Any]:
+    """Create a Gmail draft (never send) addressed to the user themselves."""
+    result = await client.call_tool(
+        tool_name="gmail.compose",
+        arguments={"to": "me", "subject": subject, "body": body},
+    )
+    data = _mcp_json(result)
+    return data if isinstance(data, dict) else {"raw": data}
 
 
 @workflows.workflow.define(name="pr-summary-gmail-draft", on_behalf_of=True)
@@ -36,25 +131,7 @@ class PrSummaryOutput(BaseModel):
 class PrSummaryWorkflow:
     @workflows.workflow.entrypoint
     async def run(self, inp: PrSummaryInput) -> PrSummaryOutput:
-        agent = workflows_mistralai.Agent(
-            model="mistral-medium-latest",
-            name="pr-recap-drafter",
-            description="Summarizes GitHub pull requests and drafts a Gmail recap",
-            instructions=(
-                "You have access to GitHub and Gmail connectors. "
-                f"1. List up to {inp.max_prs} pull requests of the repo '{inp.repo}' with state '{inp.state}' using the GitHub connector. "
-                "2. Write a concise recap in French: for each PR, one line with its number, title, author, and a link. "
-                "3. Create a Gmail draft (do NOT send) whose subject is 'Récap PR — {repo}' and whose body is the recap. "
-                "4. Reply with a short confirmation that includes the recap text."
-            ),
-            connectors=[github, gmail],
-        )
-        outputs = await workflows_mistralai.Runner.run(
-            agent=agent,
-            inputs=f"Repo: {inp.repo}, state: {inp.state}, max: {inp.max_prs}",
-            session=workflows_mistralai.RemoteSession(),
-        )
-        recap = "\n".join(
-            output.text for output in outputs if isinstance(output, mistralai.client.models.TextChunk)
-        )
-        return PrSummaryOutput(recap=recap, draft_created=True)
+        prs = await list_prs(inp.repo, inp.state, inp.max_prs)
+        recap = await summarize_prs(inp.repo, prs)
+        await create_gmail_draft(f"Récap PR — {inp.repo}", recap)
+        return PrSummaryOutput(recap=recap, pr_count=len(prs), draft_created=True)
