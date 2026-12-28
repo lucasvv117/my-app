@@ -1,6 +1,7 @@
-"""Temporary debug workflow: list the tools exposed by the github_app and gmail connectors, with schemas."""
+"""Temporary debug workflow: probe real connector tool calls with candidate arguments."""
 
 import json
+from typing import Any
 
 import mistralai.workflows as workflows
 from mistralai.workflows import Depends
@@ -15,46 +16,40 @@ github = connector("github_app")
 gmail = connector("gmail")
 
 
-class DebugToolsOutput(BaseModel):
-    github_tools: list[dict]
-    gmail_tools: list[dict]
+class DebugProbeOutput(BaseModel):
+    github_result: dict[str, Any]
+    gmail_result: dict[str, Any]
 
 
-def _tools_payload(mcp) -> list[dict]:
-    out = []
-    for t in mcp.tools:
-        try:
-            schema = getattr(t, "inputSchema", None) or {}
-            props = schema.get("properties", {}) if isinstance(schema, dict) else {}
-            out.append({
-                "name": t.name,
-                "required": schema.get("required", []) if isinstance(schema, dict) else [],
-                "props": sorted(props.keys()) if isinstance(props, dict) else [],
-            })
-        except Exception as e:
-            out.append({"name": t.name, "error": str(e)})
-    return out
+@workflows.activity(name="probe-github")
+async def probe_github(client: ConnectorClient = Depends(github)) -> dict[str, Any]:
+    try:
+        result = await client.call_tool(
+            tool_name="list_pull_requests",
+            arguments={"owner": "lucasvanviet", "repo": "my-app", "state": "open", "per_page": 5},
+        )
+        return {"ok": True, "result": json.loads(result["content"][0]["text"]) if isinstance(result, dict) and result.get("content") else result}
+    except Exception as e:
+        return {"ok": False, "error": str(e)[:2000]}
 
 
-@workflows.activity(name="debug-list-github-tools")
-async def list_github_tools(client: ConnectorClient = Depends(github)) -> list[dict]:
-    async with client.mcp_client() as mcp:
-        tools = await mcp.list_tools()
-        return _tools_payload(tools)
-
-
-@workflows.activity(name="debug-list-gmail-tools")
-async def list_gmail_tools(client: ConnectorClient = Depends(gmail)) -> list[dict]:
-    async with client.mcp_client() as mcp:
-        tools = await mcp.list_tools()
-        return _tools_payload(tools)
+@workflows.activity(name="probe-gmail")
+async def probe_gmail(client: ConnectorClient = Depends(gmail)) -> dict[str, Any]:
+    try:
+        result = await client.call_tool(
+            tool_name="create_draft",
+            arguments={"to": "me", "subject": "debug test", "body": "debug"},
+        )
+        return {"ok": True, "result": json.loads(result["content"][0]["text"]) if isinstance(result, dict) and result.get("content") else result}
+    except Exception as e:
+        return {"ok": False, "error": str(e)[:2000]}
 
 
 @workflows.workflow.define(name="debug-list-connector-tools", on_behalf_of=True)
 @uses_connectors(github, gmail)
 class DebugToolsWorkflow:
     @workflows.workflow.entrypoint
-    async def run(self) -> DebugToolsOutput:
-        gh = await list_github_tools()
-        gm = await list_gmail_tools()
-        return DebugToolsOutput(github_tools=gh, gmail_tools=gm)
+    async def run(self) -> DebugProbeOutput:
+        gh = await probe_github()
+        gm = await probe_gmail()
+        return DebugProbeOutput(github_result=gh, gmail_result=gm)
