@@ -1,4 +1,6 @@
-"""Temporary debug workflow: list the tools exposed by the github_app and gmail connectors."""
+"""Temporary debug workflow: list the tools exposed by the github_app and gmail connectors, with schemas."""
+
+import json
 
 import mistralai.workflows as workflows
 from mistralai.workflows import Depends
@@ -14,22 +16,29 @@ gmail = connector("gmail")
 
 
 class DebugToolsOutput(BaseModel):
-    github_tools: list[str]
-    gmail_tools: list[str]
+    github_tools: list[dict]
+    gmail_tools: list[dict]
+
+
+def _tools_payload(mcp) -> list[dict]:
+    out = []
+    for t in mcp.tools:
+        out.append({"name": t.name, "description": (t.description or "")[:200], "schema": t.inputSchema})
+    return out
 
 
 @workflows.activity(name="debug-list-github-tools")
-async def list_github_tools(client: ConnectorClient = Depends(github)) -> list[str]:
+async def list_github_tools(client: ConnectorClient = Depends(github)) -> list[dict]:
     async with client.mcp_client() as mcp:
         tools = await mcp.list_tools()
-        return sorted(t.name for t in tools.tools)
+        return _tools_payload(tools)
 
 
 @workflows.activity(name="debug-list-gmail-tools")
-async def list_gmail_tools(client: ConnectorClient = Depends(gmail)) -> list[str]:
+async def list_gmail_tools(client: ConnectorClient = Depends(gmail)) -> list[dict]:
     async with client.mcp_client() as mcp:
         tools = await mcp.list_tools()
-        return sorted(t.name for t in tools.tools)
+        return _tools_payload(tools)
 
 
 @workflows.workflow.define(name="debug-list-connector-tools", on_behalf_of=True)
