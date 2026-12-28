@@ -118,7 +118,7 @@ async def create_gmail_draft(
     """Create a Gmail draft (never send) addressed to the user themselves."""
     result = await client.call_tool(
         tool_name="create_draft",
-        arguments={"to": "me", "subject": subject, "body": body},
+        arguments={"to": ["me"], "subject": subject, "body": body},
     )
     data = _mcp_json(result)
     return data if isinstance(data, dict) else {"raw": data}
