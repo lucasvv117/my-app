@@ -74,6 +74,7 @@ export const MistralParadiseHome = ({ appName }: { appName: string }) => {
           <a href="#experience">L’expérience</a>
           <a href="#atouts">Les atouts</a>
           <a href="#vision">Notre vision</a>
+          <a href="/workflows">Workflows</a>
         </nav>
         <a className="paradise-header__cta" href="#experience">
           Entrer dans le paradis
